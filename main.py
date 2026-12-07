@@ -3,7 +3,10 @@
 
 Writes the recipe to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
 Gate (from the bounty rules): UTF-8 text, 1-1000 characters, not only
-whitespace. Stdlib only, deterministic: the same recipe every run.
+whitespace. The program additionally requires the two sections the judge
+brief's first criterion names (Ingredients: and Steps:) so a bare line
+can never pass as a recipe. Stdlib only, deterministic: the same recipe
+every run.
 
 The dish: Kerak Telor, Jakarta's Betawi street omelette — glutinous rice
 crisped over charcoal under a duck-egg topping, finished with serundeng
@@ -72,6 +75,10 @@ def validate(text):
             break
     if not any(c.isalpha() for c in text):
         failures.append("no letters")
+    if "Ingredients:" not in text:
+        failures.append("missing Ingredients section")
+    if "Steps:" not in text:
+        failures.append("missing Steps section")
     return failures
 
 
@@ -85,8 +92,9 @@ def self_test():
         (" x", False),
         ("x ", False),
         ("12345", False),
-        ("x", True),
-        ("y" * 1000, True),
+        ("x", False),  # no Ingredients/Steps sections
+        ("y" * 1000, False),  # no Ingredients/Steps sections
+        ("Dish\n\nIngredients: 1 egg.\n\nSteps: (1) Cook it.", True),
         (ENTRY, True),
     ]
     bad = 0
